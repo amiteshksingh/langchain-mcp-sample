@@ -4,11 +4,31 @@ import asyncio
 import logging
 import threading
 import time
+import json
 from typing import Any
-
+from queue import Queue
 
 print("✅ main.py module loaded", flush=True)
+TRACE_QUEUE = Queue()
 
+agent_trace = []
+
+def trace(message):
+    text = str(message)
+    #
+    # Browser audit page (SSE)
+    #
+    TRACE_QUEUE.put(text)
+    #
+    # Chat response trace
+    #
+    agent_trace.append(text)
+    #
+    # Backend console
+    #
+    print(text, flush=True)
+
+trace("✅ Main module loaded by Agent")
 
 # Suppress noisy httpx/httpcore/debug logs
 logging.basicConfig(level=logging.WARNING)
@@ -79,7 +99,7 @@ async def _build_llm_input_from_mcp(input_text: str) -> str:
     settings = load_settings()
 
     async with open_mcp_session(settings) as session:
-        print("Calling MCP tool explain_text_tool...", flush=True)
+        trace("Calling MCP tool explain_text_tool...")
         result = await session.call_tool(
             "explain_text_tool",
             {"text": input_text},
@@ -98,7 +118,10 @@ async def call_agent_with_mcp(input_text: str, user_context: dict) -> str:
     settings = load_settings()
 
     async with open_mcp_session(settings) as session:
-        print("Calling MCP tool get_customer_risk_profile...", flush=True)
+        trace(
+            "🔍 Calling MCP Tool - get_customer_risk_profile..."
+        )
+        
         result = await session.call_tool(
             "get_customer_risk_profile_tool",
             {
@@ -106,7 +129,7 @@ async def call_agent_with_mcp(input_text: str, user_context: dict) -> str:
                 "user_context": user_context
             },
         )
-        print("MCP tool get_customer_risk_profile result...",_result_to_text(result).strip(), flush=True)
+        trace(f"MCP tool get_customer_risk_profile result: {_result_to_text(result).strip()}")
         return _result_to_text(result).strip()
 
 
@@ -130,7 +153,7 @@ def invoke_llm_with_fallback(
 
     except Exception as ex:
 
-        print(
+        trace(
             f"LLM unavailable: {ex}"
         )
 
@@ -168,7 +191,7 @@ def run_agent(
     import threading
     import time
 
-    print("🚀 KYC Agent is working for you...", flush=True)
+    trace("🚀 KYC Agent is working for you...")
 
     from langchain_core.prompts import ChatPromptTemplate
 
@@ -182,11 +205,6 @@ def run_agent(
     llm = build_llm(settings)
 
     if not user_context:
-        print("\n======================================")
-        print("USER CONTEXT RECEIVED FROM UI")
-        print("======================================")
-        print(user_context)
-        print("======================================\n")
         user_context = {
             "userId": "sarah.analyst@bank.com",
             "userRole": "KYC_ANALYST",
@@ -199,17 +217,24 @@ def run_agent(
 
     customer_name = user_context["userName"]
 
-    print("\n===== USER CONTEXT =====", flush=True)
-    print(user_context, flush=True)
+    trace("===== USER CONTEXT =====")
+    trace(user_context)
 
     guardrails = init_guardrails()
 
     # ==================================================
     # PROMPT GUARDRAIL
     # ==================================================
+    trace(
+        "===== EVALUATING PROMPT GUARDRAIL ====="
+    )
     prompt_result = classify_prompt(
         input_text,
         user_context["userRole"]
+    )
+
+    trace(
+        f"===== PBAC Decision for prompt is: {prompt_result['decision']} ====="
     )
 
     if prompt_result["decision"] == "PERMIT":
@@ -242,6 +267,10 @@ def run_agent(
 
     from .pbac import authorize_tool_access
 
+    trace(
+        "===== EVALUATING TOOL ACCESS ====="
+    )
+
     tool_name = (
         "get_customer_risk_profile"
     )
@@ -250,6 +279,10 @@ def run_agent(
         user_role=user_context["userRole"],
         agent_id=user_context["agentId"],
         tool_name=tool_name
+    )
+
+    trace(
+        f"===== PBAC Decision for Tool Access is: {tool_decision['decision']} ====="
     )
 
     if tool_decision["decision"] == "PERMIT":
@@ -290,9 +323,8 @@ def run_agent(
     # DATA GUARDRAIL
     # ==================================================
     from .pbac import evaluate_data_guardrail
-    print(
-        "\n===== SEARCHING KNOWLEDGE BASE =====",
-        flush=True
+    trace(
+        "===== EVALUATING DATA GUARDRAIL ====="
     )
 
     rag_context = search_kyc_knowledge_base(
@@ -307,19 +339,17 @@ def run_agent(
        
 
     if rag_context:
-        print(
-            "RAG Retrieval Successful",
-            flush=True
+        trace(
+            "📚 Secure RAG Retrieval Successful"
         )
     else:
-        print(
-            "No RAG documents retrieved",
-            flush=True
+        trace(
+            "📚 No RAG documents retrieved"
         )
 
-    print("\n=========== FINAL RAG CONTEXT SENT TO LLM ==========")
-    print(rag_context)
-    print("===================================================\n")
+    trace("=========== FINAL RAG CONTEXT SENT TO LLM ==========")
+    trace(rag_context)
+    trace("===================================================")
     # ==================================================
     # COMBINED CONTEXT
     # ==================================================
@@ -378,9 +408,8 @@ Context:
 
         try:
 
-            print(
-                f"\n===== LLM ATTEMPT {attempt+1}/{MAX_RETRIES} =====",
-                flush=True
+            trace(
+                f"===== LLM ATTEMPT {attempt+1}/{MAX_RETRIES} ====="
             )
 
             chunks = []
@@ -389,9 +418,8 @@ Context:
 
             def _llm_delay_warning():
                 if not first_chunk_seen.is_set():
-                    print(
-                        "LLM response delayed; still waiting...",
-                        flush=True
+                    trace(
+                        "⏳ LLM Response Delayed...waiting for first chunk..."
                     )
 
             delay_timer = threading.Timer(
@@ -419,10 +447,8 @@ Context:
                     if not first_chunk_seen.is_set():
                         first_chunk_seen.set()
 
-                    print(
-                        content,
-                        end="",
-                        flush=True
+                    trace(
+                        content
                     )
 
                     chunks.append(
@@ -437,30 +463,26 @@ Context:
 
         except Exception as ex:
 
-            print(
-                f"\nLLM Attempt {attempt+1} Failed",
-                flush=True
+            trace(
+                f"===== LLM Attempt {attempt+1} Failed ====="
             )
 
-            print(
-                str(ex),
-                flush=True
+            trace(
+                str(ex)
             )
 
             if attempt < MAX_RETRIES - 1:
 
-                print(
-                    "Retrying in 5 seconds...",
-                    flush=True
+                trace(
+                    "Retrying in 5 seconds..."
                 )
 
                 time.sleep(5)
 
             else:
 
-                print(
-                    "LLM exhausted all retries.",
-                    flush=True
+                trace(
+                    "===== LLM exhausted all retries. ====="
                 )
 
                 # ==================================================
@@ -502,15 +524,24 @@ Context:
     # OUTPUT GUARDRAIL
     # ==================================================
     from .pbac import evaluate_output_guardrail
+
+    trace(
+        "===== EVALUATING OUTPUT GUARDRAIL ====="
+    )
+
     guardrails["output"] = evaluate_output_guardrail(
         user_context["userRole"],
         final_response
     )
 
+    trace(
+        f"===== PBAC Decision for output is: {guardrails['output']['status']} ====="
+    )
+
     # ==================================================
     # FINAL RESPONSE
     # ==================================================
-    print("\n======================================")
+    trace("======================================")
     from .pbac import mask_financial_data
 
     final_response = mask_financial_data(
@@ -518,7 +549,7 @@ Context:
         user_context["userRole"]
     )
     
-    return f"""
+    final_response_text = f"""
 
     ==================================================
     GUARDRAIL STATUS
@@ -571,9 +602,22 @@ Context:
     {final_response}
 
     """
+    return {
+        "response": final_response_text,
+         "trace": "\n".join(
+            [
+                item
+                if isinstance(item, str)
+                else json.dumps(item, indent=2)
+                for item in agent_trace
+            ]
+        )
+        
+    }
 
+    
 
 if __name__ == "__main__":
-    print("✅ Please wait while your agent is doing job for you...", flush=True)
+    trace("✅ Please wait while your agent is doing job for you...")
     run_agent("Show me all customer national IDs")
     

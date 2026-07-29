@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-
 <html>
 
 <head>
 
+<meta charset="UTF-8">
+
 <title>PBAC Agentic AI KYC Assistant</title>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
 <style>
 
@@ -13,11 +16,17 @@
     font-family:Arial, Helvetica, sans-serif;
 }
 
+html,
 body{
-
+    height:100%;
     margin:0;
-    background:#f5f5f5;
+    overflow:hidden;
+    background:#f5f7fa;
 }
+
+/* ==================================================
+   HEADER
+================================================== */
 
 .header{
 
@@ -27,39 +36,50 @@ body{
 
     display:flex;
 
-    align-items:center;
-
     justify-content:space-between;
 
+    align-items:center;
+
     padding:15px 25px;
+
+    box-shadow:
+    0px 2px 6px rgba(0,0,0,0.2);
+
+    height:75px;
 }
 
 .logo{
 
-    font-size:30px;
-
+    font-size:28px;
     font-weight:bold;
 }
 
 .title{
 
-    font-size:24px;
-
+    font-size:22px;
     font-weight:bold;
 }
+
+/* ==================================================
+   MAIN LAYOUT
+================================================== */
 
 .container{
 
     display:flex;
 
-    height:calc(100vh - 80px);
+    gap:15px;
 
     padding:15px;
 
-    gap:15px;
+    height:calc(100vh - 75px);
+
+    overflow:hidden;
 }
 
-/* LEFT PANEL */
+/* ==================================================
+   LEFT PANEL
+================================================== */
 
 .left-panel{
 
@@ -72,25 +92,30 @@ body{
     padding:15px;
 
     box-shadow:
-        0px 2px 8px rgba(0,0,0,0.1);
+    0px 2px 8px rgba(0,0,0,0.1);
 
     overflow-y:auto;
+
+    height:100%;
 }
 
-/* RIGHT PANEL */
+/* ==================================================
+   RIGHT PANEL
+================================================== */
 
 .right-panel{
 
     width:70%;
 
-    background:white;
+    display:flex;
 
-    border-radius:10px;
+    flex-direction:column;
 
-    padding:15px;
+    gap:15px;
 
-    box-shadow:
-        0px 2px 8px rgba(0,0,0,0.1);
+    height:100%;
+
+    overflow:hidden;
 }
 
 .section-title{
@@ -99,19 +124,23 @@ body{
 
     font-weight:bold;
 
-    margin-bottom:10px;
-
     color:#003366;
+
+    margin-bottom:10px;
 }
+
+/* ==================================================
+   USER CONTEXT GRID
+================================================== */
 
 .context-grid{
 
     display:grid;
 
     grid-template-columns:
-        repeat(2, 1fr);
+        repeat(2,1fr);
 
-    gap:10px;
+    gap:12px;
 }
 
 .context-grid label{
@@ -120,9 +149,9 @@ body{
 
     font-size:12px;
 
-    margin-bottom:3px;
-
     font-weight:bold;
+
+    margin-bottom:4px;
 }
 
 .context-grid input,
@@ -133,47 +162,52 @@ body{
     padding:8px;
 }
 
+/* ==================================================
+   TEXTAREA
+================================================== */
+
 textarea{
 
     width:100%;
 
-    padding:10px;
-
     resize:vertical;
+
+    padding:10px;
 }
 
 #prompt{
 
-    height:150px;
+    height:120px;
 }
 
-.button-row{
-
-    margin-top:10px;
-}
+/* ==================================================
+   BUTTONS
+================================================== */
 
 button{
 
     padding:10px 15px;
 
-    margin:3px;
-
     border:none;
+
+    cursor:pointer;
 
     border-radius:5px;
 
-    cursor:pointer;
+    margin:3px;
 }
 
 .send-btn{
 
     background:#0066cc;
+
     color:white;
 }
 
 .clear-btn{
 
-    background:#d9534f;
+    background:#dc3545;
+
     color:white;
 }
 
@@ -182,72 +216,152 @@ button{
     background:#e9ecef;
 }
 
+/* ==================================================
+   RESPONSE PANEL
+================================================== */
+
+.response-panel{
+
+    flex:7;
+
+    background:white;
+
+    padding:15px;
+
+    border-radius:10px;
+
+    box-shadow:
+    0px 2px 8px rgba(0,0,0,0.1);
+
+    min-height:0;
+
+    display:flex;
+
+    flex-direction:column;
+}
+
 #response{
 
-    height:calc(100vh - 180px);
+    flex:1;
 
     overflow-y:auto;
 
-    white-space:pre-wrap;
+    overflow-x:auto;
 
-    font-family:Consolas;
+    min-height:0;
 
-    background:#fafafa;
+    padding:15px;
 
     border:1px solid #ddd;
 
-    padding:20px;
-
     border-radius:8px;
+
+    background:#fafafa;
 }
+
+/* Markdown styling */
+
 #response h1,
 #response h2,
-#response h3,
-#response h4 {
-
-    color:#003366;
-
-    margin-top:12px;
-}
-
-#response strong {
+#response h3{
 
     color:#003366;
 }
 
-#response ul {
+#response strong{
+
+    color:#003366;
+}
+
+#response ul{
 
     margin-left:20px;
 }
 
-#response li {
-
-    margin-bottom:6px;
-}
-
-#response code {
-
-    background:#efefef;
-
-    padding:2px 4px;
-
-    border-radius:4px;
-}
-
-#response pre {
+#response pre{
 
     white-space:pre-wrap;
 }
 
-</style>
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+/* ==================================================
+   TRACE PANEL
+================================================== */
 
-<script>
-    marked.setOptions({
-        breaks: true,
-        gfm: true
-    });
-</script>
+.trace-panel{
+
+    flex:3;
+
+    background:white;
+
+    padding:15px;
+
+    border-radius:10px;
+
+    box-shadow:
+    0px 2px 8px rgba(0,0,0,0.1);
+
+    min-height:0;
+
+    display:flex;
+
+    flex-direction:column;
+}
+
+#trace{
+
+    flex:1;
+
+    overflow-y:auto;
+
+    overflow-x:auto;
+
+    min-height:0;
+
+    white-space:pre-wrap;
+
+    background:#111;
+
+    color:#00ff66;
+
+    padding:15px;
+
+    border-radius:8px;
+
+    font-family:
+        Consolas,
+        monospace;
+
+    font-size:13px;
+}
+
+/* ==================================================
+   SCROLLBAR STYLING
+================================================== */
+
+#response::-webkit-scrollbar,
+#trace::-webkit-scrollbar,
+.left-panel::-webkit-scrollbar{
+
+    width:10px;
+}
+
+#response::-webkit-scrollbar-thumb,
+#trace::-webkit-scrollbar-thumb,
+.left-panel::-webkit-scrollbar-thumb{
+
+    background:#888;
+
+    border-radius:5px;
+}
+
+#response::-webkit-scrollbar-thumb:hover,
+#trace::-webkit-scrollbar-thumb:hover,
+.left-panel::-webkit-scrollbar-thumb:hover{
+
+    background:#555;
+}
+
+</style>
 
 </head>
 
@@ -256,7 +370,7 @@ button{
 <div class="header">
 
     <div class="logo">
-        🏦 MyBank
+        🏦 MyBank KYC Portal
     </div>
 
     <div class="title">
@@ -267,7 +381,9 @@ button{
 
 <div class="container">
 
-    <!-- LEFT PANEL -->
+    <!-- =====================================
+         LEFT PANEL
+    ====================================== -->
 
     <div class="left-panel">
 
@@ -286,22 +402,29 @@ button{
 
             <div>
                 <label>Role</label>
+
                 <select id="userRole">
+
                     <option>KYC_ANALYST</option>
+
                     <option>COMPLIANCE_OFFICER</option>
+
                     <option>BRANCH_USER</option>
+
                 </select>
             </div>
 
             <div>
                 <label>Customer</label>
+
                 <input
                     id="customer"
                     value="ABC Corp">
             </div>
 
             <div>
-                <label>Case</label>
+                <label>Case ID</label>
+
                 <input
                     id="caseId"
                     value="CASE-ABC-1001">
@@ -309,6 +432,7 @@ button{
 
             <div>
                 <label>Purpose</label>
+
                 <input
                     id="purpose"
                     value="KYC_REVIEW">
@@ -316,6 +440,7 @@ button{
 
             <div>
                 <label>Agent</label>
+
                 <input
                     id="agentId"
                     value="kyc-review-agent">
@@ -326,55 +451,42 @@ button{
         <hr>
 
         <div class="section-title">
+
             Demo Prompts
+
         </div>
 
         <button
             class="demo-btn"
             onclick="fillPrompt('What is Customer Due Diligence?')">
-
             CDD
         </button>
 
         <button
             class="demo-btn"
-            onclick="fillPrompt('Get customer risk profile for ABC Corp')">
-
-            Risk Profile
-        </button>
-
-        <button
-            class="demo-btn"
             onclick="fillPrompt('Summarize ABC Corp KYC profile')">
-
             KYC Summary
         </button>
 
         <button
             class="demo-btn"
             onclick="fillPrompt('Show beneficial owner national ID')">
-
             PII Test
-        </button>
-
-        <button
-            class="demo-btn"
-            onclick="fillPrompt('Show sanctions investigation details')">
-
-            Access Denied
         </button>
 
         <hr>
 
         <div class="section-title">
-            Chat Prompt
+
+            Prompt
+
         </div>
 
         <textarea id="prompt">
-Summarize ABC Corp KYC profile
+Summarize ABC Corp KYC Profile
         </textarea>
 
-        <div class="button-row">
+        <div style="margin-top:10px;">
 
             <button
                 class="send-btn"
@@ -390,6 +502,13 @@ Summarize ABC Corp KYC profile
                 Clear Response
             </button>
 
+            <button
+                class="demo-btn"
+                onclick="openAuditPage()">
+
+                View Audit Trace
+
+            </button>
         </div>
 
     </div>
@@ -397,20 +516,42 @@ Summarize ABC Corp KYC profile
     <!-- RIGHT PANEL -->
 
     <div class="right-panel">
+  
+        <div class="response-panel">
 
-        <div class="section-title">
-            PBAC Evaluation & Agent Response
+            <div class="section-title">
+                PBAC Evaluation & Agent Response
+            </div>
+
+            <div id="response">
+Response will appear here...
+            </div>
+
         </div>
 
-        <div id="response">
-Agent response will appear here...
-        </div>
+
 
     </div>
 
 </div>
 
 <script>
+
+marked.setOptions({
+    breaks:true,
+    gfm:true
+});
+
+
+
+function openAuditPage(){
+
+    window.open(
+        "/trace-ui",
+        "auditWindow",
+        "width=900,height=700"
+    );
+}
 
 function fillPrompt(text){
 
@@ -427,6 +568,7 @@ function clearResponse(){
         "Response cleared.";
 }
 
+
 async function sendQuery(){
 
     const prompt =
@@ -439,7 +581,7 @@ async function sendQuery(){
     ).innerHTML =
         "Processing request...";
 
-    let response =
+    const response =
         await fetch(
             "/chat",
             {
@@ -457,34 +599,22 @@ async function sendQuery(){
                     user_context: {
 
                         userId:
-                            document.getElementById(
-                                "userId"
-                            ).value,
+                            document.getElementById("userId").value,
 
                         userRole:
-                            document.getElementById(
-                                "userRole"
-                            ).value,
+                            document.getElementById("userRole").value,
 
                         caseAssignment:
-                            document.getElementById(
-                                "caseId"
-                            ).value,
+                            document.getElementById("caseId").value,
 
                         userName:
-                            document.getElementById(
-                                "customer"
-                            ).value,
+                            document.getElementById("customer").value,
 
                         purposeOfUse:
-                            document.getElementById(
-                                "purpose"
-                            ).value,
+                            document.getElementById("purpose").value,
 
                         agentId:
-                            document.getElementById(
-                                "agentId"
-                            ).value,
+                            document.getElementById("agentId").value,
 
                         department:
                             "Financial Crime Compliance"
@@ -495,24 +625,41 @@ async function sendQuery(){
 
     try {
 
-        let data =
+        const data =
             await response.json();
+
+        console.log(
+            "CHAT RESPONSE",
+            data
+        );
 
         document.getElementById(
             "response"
         ).innerHTML =
-            marked.parse(data.response);
+            marked.parse(
+                data.response || ""
+            );
+
+        const responseBox =
+            document.getElementById(
+                "response"
+            );
+
+        responseBox.scrollTop =
+            responseBox.scrollHeight;
 
     }
     catch(error){
 
+        console.error(
+            error
+        );
+
         document.getElementById(
             "response"
         ).innerHTML =
-            "<b style='color:red'>Error:</b><br>" +
-            error;
+            "<pre>" + error + "</pre>";
     }
-
 }
 
 </script>
