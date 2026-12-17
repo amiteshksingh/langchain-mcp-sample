@@ -1,0 +1,26 @@
+{
+  "input": {
+    "industry": "hospitality",
+    "purpose": "LOYALTY_SUPPORT",
+    "user": {
+      "id": "oliver.loyalty@travelassist.com",
+      "role": "LOYALTY_SPECIALIST",
+      "department": "loyalty-services"
+    },
+    "agent": {
+      "id": "guest-service-agent",
+      "spiffeId": "spiffe://mybank.com/agent/guest-service",
+      "authenticated": true
+    },
+    "tool": {
+      "name": "get_passenger_loyalty_profile_tool"
+    },
+    "action": "EXECUTE_TOOL",
+    "customer": {
+      "name": "Jordan Taylor"
+    },
+    "case": {
+      "assignment": "LOYALTY-456"
+    }
+  }
+}

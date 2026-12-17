@@ -1,8 +1,13 @@
 # Core
 python-dotenv
 fastapi
-uvicor
+uvicorn
+Flask
+Flask-Session
+Authlib
 
+# SPIFFE
+spiffe==0.3.1
 
 # LangChain
 langchain
@@ -30,3 +35,4 @@ aiohttp
 pydantic
 pydantic-settings
 arxiv
+authlib

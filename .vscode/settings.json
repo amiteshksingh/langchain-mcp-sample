@@ -3,6 +3,16 @@
   "python.testing.pytestArgs": [
     "tests"
   ],
-  "python.defaultInterpreterPath": "/home/admin/.venvs/langchain-mcp-sample/bin/python",
-  "python.analysis.extraPaths": ["./src", "./lib"]
+  "python.defaultInterpreterPath": "/home/mydir/VSSWorkspace/langchain-mcp-sample/.venv/bin/python",
+  "python.analysis.extraPaths": [
+    "./src",
+    "./lib"
+  ],
+  "python-envs.pythonProjects": [
+    {
+      "path": ".",
+      "envManager": "ms-python.python:venv",
+      "packageManager": "ms-python.python:pip"
+    }
+  ]
 }

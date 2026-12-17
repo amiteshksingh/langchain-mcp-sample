@@ -65,7 +65,7 @@ def load_source_documents(settings):
 
     documents = []
 
-    for txt_file in data_dir.glob("*.txt"):
+    for txt_file in data_dir.rglob("*.txt"):
 
         text = txt_file.read_text(
             encoding="utf-8"
@@ -77,10 +77,14 @@ def load_source_documents(settings):
             )
             continue
 
-        metadata = metadata_map.get(
-            txt_file.name,
-            {}
-        )
+        industry = txt_file.parent.name
+
+        metadata = {
+            "industry": industry,
+            "source": str(txt_file),
+            "fileName": txt_file.name,
+            **metadata_map.get(txt_file.name, {})
+        }
 
         document = Document(
             page_content=text,
@@ -188,22 +192,182 @@ def ensure_vector_db_exists(settings: Settings) -> None:
     else:
         print("✅ Existing vector DB found; skipping rebuild", flush=True)
 
+def classify_rag_context(
+    question: str,
+    industry: str,
+) -> dict:
 
-def query_rag(question: str, settings: Settings, user_context: dict) -> List[str]:
+    text = str(
+        question or ""
+    ).lower()
+
+
+    if industry == "banking":
+
+        if any(
+            word in text
+            for word in (
+                "policy",
+                "procedure",
+                "guideline",
+                "requirement",
+                "standard",
+            )
+        ):
+            return {
+                "category": "policy"
+            }
+
+        if any(
+            word in text
+            for word in (
+                "kyc",
+                "know your customer",
+                "due diligence",
+                "edd",
+                "cdd",
+            )
+        ):
+            return {
+                "topic": "kyc"
+            }
+
+        if any(
+            word in text
+            for word in (
+                "sanction",
+                "screening",
+                "pep",
+                "watchlist",
+                "adverse media",
+            )
+        ):
+            return {
+                "category": "screening"
+            }
+
+        if any(
+            word in text
+            for word in (
+                "risk",
+                "risk score",
+                "risk rating",
+                "high risk",
+            )
+        ):
+            return {
+                "category": "risk"
+            }
+
+
+    elif industry == "hospitality":
+
+        if any(
+            word in text
+            for word in (
+                "reservation",
+                "booking",
+                "check-in",
+                "room",
+            )
+        ):
+            return {
+                "category": "reservation"
+            }
+
+        if any(
+            word in text
+            for word in (
+                "loyalty",
+                "points",
+                "tier",
+                "benefit",
+                "status",
+            )
+        ):
+            return {
+                "category": "loyalty"
+            }
+
+        if any(
+            word in text
+            for word in (
+                "refund",
+                "cancellation",
+                "cancel",
+                "eligibility",
+            )
+        ):
+            return {
+                "category": "refund"
+            }
+
+
+    return {}
+
+def build_rag_filter(
+    *,
+    question: str,
+    user_context: dict,
+) -> dict:
+
+    industry = str(
+        user_context.get(
+            "industry",
+            ""
+        )
+    ).lower()
+
+
+    filters = {
+        "industry": industry
+    }
+
+
+    contextual = classify_rag_context(
+        question,
+        industry,
+    )
+
+
+    filters.update(
+        contextual
+    )
+
+
+    return filters
+
+def query_rag(
+    question: str,
+    settings: Settings,
+    user_context: dict
+):
     """
     Retrieve relevant context using Google embeddings + Chroma.
-    Returns list[str], not one combined string.
-    This avoids the previous '307 character chunks' bug.
+
+    Security controls:
+      1. Industry isolation
+      2. PBAC document access validation
+      3. Metadata enforcement
+
+    Returns:
+        list[Document]
     """
+
+    from pathlib import Path
     from langchain_community.vectorstores import Chroma
+    from .pbac import evaluate_document_access
 
     if not settings.rag_enabled:
         return []
 
-    source_file = Path(settings.rag_source_file)
+    data_dir = Path("data")
 
-    if not source_file.exists():
-        print(f"⚠️ RAG source file not found: {source_file}", flush=True)
+    if not data_dir.exists():
+        print(
+            f"⚠️ Data directory not found: {data_dir}",
+            flush=True
+        )
         return []
 
     ensure_vector_db_exists(settings)
@@ -215,17 +379,72 @@ def query_rag(question: str, settings: Settings, user_context: dict) -> List[str
         embedding_function=embeddings,
     )
 
-    matches = vector_db.similarity_search(
-        question,
-        k=settings.rag_top_k,
+    #
+    # Industry-aware Chroma filtering
+    #
+    industry = (
+        user_context.get("industry")
+        or "banking"
     )
 
-    
-    from .pbac import evaluate_document_access
+    print(
+        f"\n===== RAG QUERY =====\n"
+        f"Industry : {industry}\n"
+        f"Question : {question}\n",
+        flush=True
+    )
+
+    try:
+
+        matches = vector_db.similarity_search(
+
+            query=question,
+
+            k=settings.rag_top_k,
+
+            filter={
+                "industry": industry
+            }
+        )
+
+    except Exception as ex:
+
+        print(
+            f"⚠️ Industry-filtered search failed: {ex}",
+            flush=True
+        )
+
+        matches = vector_db.similarity_search(
+            question,
+            k=settings.rag_top_k,
+        )
 
     authorized_docs = []
 
+    print(
+        f"\nRetrieved Docs: {len(matches)}\n",
+        flush=True
+    )
+
     for doc in matches:
+
+        doc_industry = doc.metadata.get(
+            "industry"
+        )
+
+        #
+        # Defensive industry enforcement
+        #
+        if doc_industry != industry:
+
+            print(
+                f"❌ INDUSTRY DENY: "
+                f"{doc.metadata.get('fileName')} "
+                f"[{doc_industry}]",
+                flush=True
+            )
+
+            continue
 
         allowed = evaluate_document_access(
             doc.metadata,
@@ -236,7 +455,8 @@ def query_rag(question: str, settings: Settings, user_context: dict) -> List[str
 
             print(
                 f"✅ PBAC ALLOW: "
-                f"{doc.metadata.get('fileName')}"
+                f"{doc.metadata.get('fileName')}",
+                flush=True
             )
 
             authorized_docs.append(doc)
@@ -245,10 +465,34 @@ def query_rag(question: str, settings: Settings, user_context: dict) -> List[str
 
             print(
                 f"❌ PBAC DENY: "
-                f"{doc.metadata.get('fileName')}"
+                f"{doc.metadata.get('fileName')}",
+                flush=True
             )
 
+    print(
+        "\n===== AUTHORIZED DOCS =====\n"
+        f"Industry        : {industry}\n"
+        f"Returned Docs   : {len(authorized_docs)}\n",
+        flush=True
+    )
+
+    for doc in authorized_docs:
+
+        print(
+            f"AUTHORIZED => "
+            f"{doc.metadata.get('fileName')} | "
+            f"{doc.metadata.get('classification')} | "
+            f"{doc.metadata.get('customerName')}",
+            flush=True
+        )
+
+    print(
+        "===========================\n",
+        flush=True
+    )
+
     return authorized_docs
+
 
 
     #chunks = [
@@ -259,55 +503,77 @@ def query_rag(question: str, settings: Settings, user_context: dict) -> List[str
 
     #return matches
 
-def build_chroma_where_filter(raw_filter: dict) -> dict:
-    """
-    Converts a simple PBAC filter dictionary into a valid Chroma where filter.
+def build_chroma_where_filter(pbac_filters):
+    """Convert OPA allowedFilters into one fail-closed Chroma where clause.
 
-    Example input:
-        {
-            "classification": "SENSITIVE",
-            "caseId": "CASE-ABC-1001",
-            "customerName": None
-        }
-
-    Output:
-        {
-            "$and": [
-                {"classification": {"$eq": "SENSITIVE"}},
-                {"caseId": {"$eq": "CASE-ABC-1001"}}
-            ]
-        }
+    OPA uses policy-friendly snake_case field names while the indexed
+    documents use the existing metadata keys from metadata.json.
+    All returned conditions are combined with AND so retrieval cannot widen
+    the scope by executing one search per condition.
     """
+    print("PBAC Filters:", pbac_filters, flush=True)
+    print("PBAC Filters Type:", type(pbac_filters), flush=True)
+
+    if not pbac_filters:
+        return {}
+
+    if isinstance(pbac_filters, dict):
+        if {"field", "operator", "value"}.issubset(pbac_filters):
+            pbac_filters = [pbac_filters]
+        else:
+            # Already a native Chroma filter. Preserve only for backward
+            # compatibility with trusted internal callers.
+            return pbac_filters
+
+    if not isinstance(pbac_filters, list):
+        raise ValueError(
+            f"Expected a list of PBAC filters, got {type(pbac_filters)}"
+        )
+
+    # OPA field name -> indexed Chroma metadata field name.
+    field_mapping = {
+        "customer_name": "customerName",
+        "case_assignment": "caseId",
+        "data_domain": "dataDomain",
+        "data_classification": "classification",
+        "resource_type": "resourceType",
+        "industry": "industry",
+        "purpose": "purpose",
+    }
 
     conditions = []
+    for item in pbac_filters:
+        if not isinstance(item, dict):
+            raise ValueError(
+                f"Filter item must be dict, got {type(item)}: {item}"
+            )
 
-    for key, value in raw_filter.items():
+        opa_field = str(item.get("field") or "").strip()
+        operator = str(item.get("operator") or "").strip().upper()
+        value = item.get("value")
 
-        # Chroma filter should not include None values
-        if value is None:
+        if not opa_field or value in (None, ""):
             continue
 
-        # Avoid empty strings also
-        if isinstance(value, str) and not value.strip():
-            continue
+        metadata_field = field_mapping.get(opa_field, opa_field)
 
-        conditions.append(
-            {
-                key: {
-                    "$eq": value
-                }
-            }
-        )
+        if operator == "EQ":
+            conditions.append({metadata_field: {"$eq": value}})
+        elif operator == "IN":
+            values = value if isinstance(value, list) else [value]
+            conditions.append({metadata_field: {"$in": values}})
+        else:
+            raise ValueError(
+                f"Unsupported PBAC filter operator '{operator}' for "
+                f"field '{opa_field}'"
+            )
 
     if not conditions:
         return {}
-
     if len(conditions) == 1:
         return conditions[0]
+    return {"$and": conditions}
 
-    return {
-        "$and": conditions
-    }
 
 # -------------------------------------------------------------------
 # Secure RAG tool.
@@ -323,6 +589,7 @@ def search_kyc_knowledge_base(
     settings: Settings,
     user_context: dict,
     customer_name: str | None = None,
+    rag_access_context: dict | None = None,
 ) -> str:
     """
     Securely searches the KYC knowledge base.
@@ -333,18 +600,21 @@ def search_kyc_knowledge_base(
       - Sensitive output masking
       - Audit-style trace
     """
-
+    
     from pathlib import Path
     from langchain_community.vectorstores import Chroma
 
     if not settings.rag_enabled:
-        return "RAG is disabled."
 
-    source_file = Path(settings.rag_source_file)
-
-    if not source_file.exists():
-        print(f"⚠️ RAG source file not found: {source_file}", flush=True)
-        return f"RAG source file not found: {source_file}"
+        return {
+            "content": "",
+            "retrievalStatus": "NO_MATCH",
+            "retrievalReason": "RAG is disabled.",
+            "pbacDecision": {},
+            "guardrailStatus": "DENY",
+            "guardrailReason": "RAG is disabled.",
+            "obligations": [],
+        }
 
     ensure_vector_db_exists(settings)
 
@@ -360,25 +630,59 @@ def search_kyc_knowledge_base(
     # ---------------------------------------------------------
     from .pbac import pbac_decision_for_rag
     requested_customer = (
-        user_context.get("customerName")
+        customer_name
+        or user_context.get("customerName")
         or user_context.get("userName")
+        or "Jordan Taylor"
     )
 
     print(
         f"PBAC Requested Customer={requested_customer}",
         flush=True
     )
+    rag_access_context = dict(rag_access_context or {})
+    action = str(rag_access_context.get("action") or "READ_KYC_DOCUMENTS").upper()
+    data_domain = str(rag_access_context.get("dataDomain") or "KYC").upper()
+    data_classification = str(
+        rag_access_context.get("dataClassification") or "SENSITIVE"
+    ).upper()
+    resource_type = str(
+        rag_access_context.get("resourceType") or "CUSTOMER_RECORD"
+    ).upper()
+
     authz = pbac_decision_for_rag(
         user_context=user_context,
-        action="READ_KYC_DOCUMENTS",
+        action=action,
         requested_customer=requested_customer,
+        data_domain=data_domain,
+        data_classification=data_classification,
+        resource_type=resource_type,
     )
 
+    print(f"[DATA GUARDRAIL] decision       = {authz["decision"]}")
+    print(f"[DATA GUARDRAIL] policySource   = {authz["policySource"]}")
+    print(f"[DATA GUARDRAIL] matchedPolicies= {authz["matchedPolicies"]}")
+    print(f"[DATA GUARDRAIL] allowedFilters = {authz["allowedFilters"]}")
+    print(f"[DATA GUARDRAIL] obligations    = {authz["obligations"]}")
+    print(f"[DATA GUARDRAIL] reason         = {authz["reason"]}")
+
     if authz.get("decision") == "DENY":
-        return (
-            "ACCESS DENIED\n"
-            f"Reason: {authz.get('reason', 'Not authorized')}"
-        )
+
+        return {
+            "content": "",
+            "retrievalStatus": "NO_MATCH",
+            "retrievalReason": "Access denied",
+            "pbacDecision": authz,
+            "guardrailStatus": "DENY",
+            "guardrailReason": authz.get(
+                "reason",
+                "Not authorized",
+            ),
+            "obligations": authz.get(
+                "obligations",
+                [],
+            ),
+        }
 
     # ---------------------------------------------------------
     # 2. Metadata-based retrieval
@@ -388,33 +692,80 @@ def search_kyc_knowledge_base(
     allowed_filters = authz.get("allowedFilters", [])
 
     if not allowed_filters:
-        return (
-            "No authorized filters returned by PBAC policy.\n"
-            f"PBAC decision: {authz}"
+
+        return {
+            "content": "",
+            "retrievalStatus": "NO_MATCH",
+            "retrievalReason":
+                "No authorized filters returned by PBAC.",
+            "pbacDecision": authz,
+            "guardrailStatus":
+                authz.get(
+                    "decision",
+                    "DENY",
+                ),
+            "guardrailReason":
+                authz.get(
+                    "reason",
+                    "No reason provided",
+                ),
+            "obligations":
+                authz.get(
+                    "obligations",
+                    [],
+                ),
+        }
+
+    # Build one combined AND filter and execute exactly one scoped search.
+    # Executing one search per approved condition would create OR semantics
+    # and could retrieve records outside the complete OPA-approved scope.
+    try:
+        chroma_filter = build_chroma_where_filter(allowed_filters)
+    except ValueError as exc:
+        return {
+            "content": "",
+            "retrievalStatus": "NO_MATCH",
+            "retrievalReason": f"Invalid PBAC retrieval filter: {exc}",
+            "pbacDecision": authz,
+            "guardrailStatus": "DENY",
+            "guardrailReason": str(exc),
+            "obligations": authz.get("obligations", []),
+        }
+
+    print(f"PBAC raw filters: {allowed_filters}", flush=True)
+    print(f"Final Chroma Where Filter: {chroma_filter}", flush=True)
+
+    if not chroma_filter:
+        return {
+            "content": "",
+            "retrievalStatus": "NO_MATCH",
+            "retrievalReason":
+                "PBAC filters could not be converted; unrestricted search blocked.",
+            "pbacDecision": authz,
+            "guardrailStatus": "DENY",
+            "guardrailReason":
+                "Empty Chroma filter generated from approved PBAC filters.",
+            "obligations": authz.get("obligations", []),
+        }
+
+    try:
+        retrieved_docs = vector_db.similarity_search(
+            query=query,
+            k=settings.rag_top_k,
+            filter=chroma_filter,
         )
-
-    for allowed_filter in allowed_filters:
-
-        chroma_filter = build_chroma_where_filter(allowed_filter)
-
-        print(f"PBAC raw filter: {allowed_filter}", flush=True)
-        print(f"Chroma filter: {chroma_filter}", flush=True)
-
-        if chroma_filter:
-            results = vector_db.similarity_search(
-                query=query,
-                k=3,
-                filter=chroma_filter,
-            )
-        else:
-            # If no valid filter was generated, skip defensively.
-            print(
-                "⚠️ Skipping empty PBAC filter to avoid unrestricted search.",
-                flush=True
-            )
-            continue
-
-        retrieved_docs.extend(results)
+    except Exception as exc:
+        # Fail closed. Never fall back to an unrestricted similarity search.
+        print(f"RAG scoped search failed: {exc}", flush=True)
+        return {
+            "content": "",
+            "retrievalStatus": "NO_MATCH",
+            "retrievalReason": f"Scoped RAG retrieval failed: {exc}",
+            "pbacDecision": authz,
+            "guardrailStatus": "DENY",
+            "guardrailReason": "Scoped retrieval failed; unrestricted fallback blocked.",
+            "obligations": authz.get("obligations", []),
+        }
 
     # ---------------------------------------------------------
     # 3. Defensive post-retrieval validation
@@ -433,8 +784,15 @@ def search_kyc_knowledge_base(
             safe_docs.append(doc)
             continue
 
+        # For non-public records, retain the same customer and case scope
+        # approved by OPA. INTERNAL reservation records are valid here too.
         if (
-            classification_normalized in ["SENSITIVE", "RESTRICTED"]
+            classification_normalized in [
+                "INTERNAL",
+                "SENSITIVE",
+                "RESTRICTED",
+                "PCI",
+            ]
             and case_id == user_context.get("caseAssignment")
             and customer == requested_customer
         ):
@@ -453,10 +811,35 @@ def search_kyc_knowledge_base(
 
     print("=====================\n")
     if not safe_docs:
-        return (
-            "No authorized KYC documents were found for this query.\n"
-            f"PBAC decision: {authz}"
-        )
+
+        return {
+            "content": "",
+
+            "retrievalStatus": "NO_MATCH",
+
+            "retrievalReason":
+                "No authorized records matched the approved filters.",
+
+            "pbacDecision": authz,
+
+            "guardrailStatus":
+                authz.get(
+                    "decision",
+                    "DENY"
+                ),
+
+            "guardrailReason":
+                authz.get(
+                    "reason",
+                    "No reason provided"
+                ),
+
+            "obligations":
+                authz.get(
+                    "obligations",
+                    []
+                )
+        }
 
     # ---------------------------------------------------------
     # 4. Mask sensitive output if required by PBAC obligation
@@ -502,13 +885,45 @@ Customer: {doc.metadata.get("customerName")}
 User: {user_context.get("userId")}
 Role: {user_context.get("userRole")}
 Agent: {user_context.get("agentId")}
-Action: READ_KYC_DOCUMENTS
+Action: {action}
 Decision: {authz.get("decision")}
 Obligations: {authz.get("obligations")}
 Reason: {authz.get("reason")}
 """
 
-    return "\n".join(context_blocks) + "\n" + audit_line
+    return {
+        "content":
+            "\n".join(context_blocks)
+            + "\n"
+            + audit_line,
+
+        "retrievalStatus":
+            "MATCH",
+
+        "retrievalReason":
+            f"{len(safe_docs)} authorized document(s) retrieved.",
+
+        "pbacDecision":
+            authz,
+
+        "guardrailStatus":
+            authz.get(
+                "decision",
+                "DENY"
+            ),
+
+        "guardrailReason":
+            authz.get(
+                "reason",
+                "No reason provided"
+            ),
+
+        "obligations":
+            authz.get(
+                "obligations",
+                []
+            )
+    }
 
 # -------------------------------------------------------------------
 # Load KYC demo documents with metadata.

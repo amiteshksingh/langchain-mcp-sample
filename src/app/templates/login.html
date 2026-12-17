@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>
+{% if industry == "hospitality" %}
+TravelAssist Service Portal
+{% else %}
+MyBank KYC Portal
+{% endif %}
+</title>
+
+<style>
+
+body{
+
+    margin:0;
+
+    {% if industry == "hospitality" %}
+
+    background:
+        linear-gradient(
+            rgba(0,70,120,.78),
+            rgba(0,70,120,.78)
+        ),
+        url('/static/images/travel-bg.jpg');
+
+    {% else %}
+
+    background:
+        linear-gradient(
+            rgba(0,51,102,.82),
+            rgba(0,51,102,.82)
+        ),
+        url('/static/images/banking-bg.jpg');
+
+    {% endif %}
+
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+
+    font-family:"Segoe UI",sans-serif;
+
+    height:100vh;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+}
+
+.card{
+
+    width:550px;
+
+    background:white;
+
+    padding:40px;
+
+    border-radius:14px;
+
+    text-align:center;
+
+    box-shadow:
+      0 10px 30px rgba(0,0,0,.25);
+}
+
+.logo{
+
+    font-size:28px;
+
+    font-weight:700;
+
+    color:#003366;
+
+    margin-bottom:15px;
+}
+
+.tagline{
+
+    color:#667085;
+
+    font-size:13px;
+
+    margin-bottom:20px;
+
+    letter-spacing:1px;
+}
+
+.description{
+
+    color:#344054;
+
+    margin-bottom:20px;
+
+    line-height:1.6;
+}
+
+.usecase{
+
+    margin:20px 0;
+
+    padding:18px;
+
+    background:#f5f7fa;
+
+    border-left:5px solid #0066cc;
+
+    border-radius:8px;
+
+    font-size:14px;
+
+    color:#003366;
+
+    line-height:1.6;
+}
+
+.btn{
+
+    display:block;
+
+    text-decoration:none;
+
+    padding:15px;
+
+    color:white;
+
+    background:#0066cc;
+
+    border-radius:6px;
+
+    font-size:18px;
+
+    font-weight:600;
+
+    margin-top:20px;
+}
+
+.btn:hover{
+
+    background:#0053a6;
+}
+
+.footer{
+
+    margin-top:20px;
+
+    font-size:12px;
+
+    color:#667085;
+}
+
+.powered-by {
+    margin-top: 17px;
+
+    text-align: center;
+}
+
+
+.powered-label {
+    display: block;
+
+    margin-bottom: 9px;
+
+    color: #8190a1;
+
+    font-size: 9px;
+    font-weight: 600;
+
+    letter-spacing: 1.2px;
+
+    text-transform: uppercase;
+}
+
+
+.powered-products {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 14px;
+
+    flex-wrap: wrap;
+}
+
+
+.powered-product {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 4px;
+
+    color: #324d68;
+
+    font-size: 9px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+.powered-product img {
+    display: block;
+
+    width: 15px !important;
+    height: 15px !important;
+
+    min-width: 15px !important;
+    min-height: 15px !important;
+
+    max-width: 15px !important;
+    max-height: 15px !important;
+
+    object-fit: contain;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+<div class="logo">
+
+{% if industry == "hospitality" %}
+
+✈ TravelAssist Service Portal
+
+{% else %}
+
+🏦 MyBank KYC Portal
+
+{% endif %}
+
+</div>
+
+<div class="tagline">
+
+{% if industry == "hospitality" %}
+
+PERSONALIZED • SECURE • CUSTOMER SERVICE
+
+{% else %}
+
+COMPLIANT • SECURE • INTELLIGENT
+
+{% endif %}
+
+</div>
+
+<div class="description">
+
+{% if industry == "hospitality" %}
+
+Secure Agentic Customer Service with
+Just-In-Time Access Control
+
+{% else %}
+
+Policy-Based Access Control &
+SPIRE-Based Agent Authentication
+
+{% endif %}
+
+</div>
+
+<div class="usecase">
+
+{% if industry == "hospitality" %}
+
+<strong>Smart Guest Service Assistant</strong>
+<br><br>
+
+Customer service teams use an AI assistant to quickly resolve
+guest requests using reservation, loyalty, and refund information.
+
+The assistant only accesses information the representative is
+authorized to use and applies policy controls before responding.
+<br><br>
+
+<strong>
+Faster service • Controlled access • Protected guest data 
+• Fully auditable
+</strong>
+
+{% else %}
+
+<strong>Smart KYC Review Assistant</strong>
+<br><br>
+KYC investigators use an AI assistant to quickly review
+customer risk, screening results, and due diligence information.
+The AI assistant only retrieves data the investigator is
+authorized to access and automatically protects sensitive
+information before displaying the response.
+<br><br>
+<strong>
+Identity verification • Access control • Sensitive data protection 
+• Fully auditable
+</strong>
+
+{% endif %}
+
+</div>
+
+<a
+class="btn"
+href="/oidc/login">
+
+Sign In
+
+</a>
+
+<div class="footer">
+
+
+
+<div class="powered-by">
+
+    <span class="powered-label">
+        Powered by
+    </span>
+
+    <div class="powered-products">
+
+        <span class="powered-product">
+            <img
+                src="/static/images/tech/keycloak.svg"
+                alt="Keycloak"
+            >
+            <span>Keycloak</span>
+        </span>
+
+        <span class="powered-product">
+            <img
+                src="/static/images/tech/spire.svg"
+                alt="SPIRE"
+            >
+            <span>SPIRE</span>
+        </span>
+
+        <span class="powered-product">
+            <img
+                src="/static/images/tech/opa.svg"
+                alt="OPA"
+            >
+            <span>OPA</span>
+        </span>
+
+        <span class="powered-product">
+            <img
+                src="/static/images/tech/langchain.svg"
+                alt="LangChain"
+            >
+            <span>LangChain</span>
+        </span>
+
+    </div>
+
+</div>
+
+
+</div>
+
+</div>
+
+</body>
+
+</html>

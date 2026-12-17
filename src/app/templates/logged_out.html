@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>KYC Assistant | Signed Out</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+html,
+body{
+    height:100%;
+    margin:0;
+    background:#f5f7fa;
+}
+
+.header{
+    background:#003366;
+    color:white;
+    height:82px;
+    display:flex;
+    align-items:center;
+    padding:0 25px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.2);
+}
+
+.logo{
+    font-size:26px;
+    font-weight:bold;
+}
+
+.title{
+    margin-left:15px;
+    font-size:20px;
+    font-weight:bold;
+}
+
+.page{
+    height:calc(100vh - 82px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.card{
+    background:white;
+    width:650px;
+    padding:40px;
+    border-radius:12px;
+    box-shadow:0 4px 18px rgba(0,0,0,0.1);
+    text-align:center;
+}
+
+.status{
+    font-size:64px;
+    margin-bottom:20px;
+}
+
+h1{
+    color:#003366;
+    margin-bottom:15px;
+}
+
+p{
+    color:#555;
+    line-height:1.6;
+}
+
+.button-container{
+    margin-top:30px;
+}
+
+.btn{
+    display:inline-block;
+    text-decoration:none;
+    padding:12px 24px;
+    border-radius:6px;
+    font-weight:bold;
+    transition:0.2s;
+}
+
+.login-btn{
+    background:#0066cc;
+    color:white;
+}
+
+.login-btn:hover{
+    background:#0055aa;
+}
+
+.footer-note{
+    margin-top:20px;
+    color:#777;
+    font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <div class="logo">🏦 MyBank KYC Portal</div>
+    <div class="title">
+        PBAC Enabled Agentic AI KYC Assistant
+    </div>
+</div>
+
+<div class="page">
+
+    <div class="card">
+
+        <div class="status">✅</div>
+
+        <h1>Successfully Signed Out</h1>
+
+        <p>
+            Your KYC Assistant session has been terminated and
+            your PingAM authentication session has been closed.
+        </p>
+
+        <p>
+            To continue using the KYC Assistant,
+            sign in again using your enterprise credentials.
+        </p>
+
+        <div class="button-container">
+
+            <a
+                href="/login"
+                class="btn login-btn">
+                Sign In Again
+            </a>
+
+        </div>
+
+        <div class="footer-note">
+            Protected by PingAM, SPIRE and PBAC Guardrails
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

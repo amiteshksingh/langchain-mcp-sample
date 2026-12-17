@@ -3,13 +3,27 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Dict, Any
 import logging
+
 logger = logging.getLogger(__name__)
 
-logger.info(
-    "MCP Tool initialized.",
-    flush=True
+logger.info("MCP Tool initialized.")
+
+from .hospitality.reservation_service import (
+    get_reservation_details,
 )
 
+from .hospitality.loyalty_service import (
+    get_loyalty_profile,
+)
+
+from .hospitality.refund_service import (
+    check_refund_eligibility,
+)
+
+
+# ==========================================================
+# Generic Demo Tools
+# ==========================================================
 
 def add_numbers(a: float, b: float) -> float:
     return a + b
@@ -20,14 +34,102 @@ def get_utc_time() -> str:
 
 
 def explain_text(text: str) -> str:
-    return f"Look {text} from existing internal knowledge and provide a detailed explanation of it."
-
-
+    return (
+        f"Look {text} from existing internal knowledge "
+        f"and provide a detailed explanation of it."
+    )
 
 
 # ==========================================================
-# MOCK CUSTOMER DATABASE
-# Replace with CRM / KYC API later
+# Hospitality Tools
+# ==========================================================
+
+def get_passenger_reservation_tool(
+    passenger_name: str,
+    user_context: dict,
+):
+
+    tool_name = "get_passenger_reservation_tool"
+
+    from app.pbac import authorize_tool_access
+
+    auth = authorize_tool_access(
+        user_role=user_context["userRole"],
+        agent_id=user_context["agentId"],
+        tool_name=tool_name,
+        user_context=user_context,
+    )
+
+    if auth["decision"] != "PERMIT":
+        return {
+            "status": "DENIED",
+            "tool": tool_name,
+            "reason": auth["reason"],
+        }
+
+    return get_reservation_details(
+        passenger_name
+    )
+
+
+def get_passenger_loyalty_profile_tool(
+    passenger_name: str,
+    user_context: dict,
+):
+
+    tool_name = "get_passenger_loyalty_profile_tool"
+
+    from app.pbac import authorize_tool_access
+
+    auth = authorize_tool_access(
+        user_role=user_context["userRole"],
+        agent_id=user_context["agentId"],
+        tool_name=tool_name,
+        user_context=user_context,
+    )
+
+    if auth["decision"] != "PERMIT":
+        return {
+            "status": "DENIED",
+            "tool": tool_name,
+            "reason": auth["reason"],
+        }
+
+    return get_loyalty_profile(
+        passenger_name
+    )
+
+
+def get_passenger_refund_status_tool(
+    booking_reference: str,
+    user_context: dict,
+):
+
+    tool_name = "get_passenger_refund_status_tool"
+
+    from app.pbac import authorize_tool_access
+
+    auth = authorize_tool_access(
+        user_role=user_context["userRole"],
+        agent_id=user_context["agentId"],
+        tool_name=tool_name,
+        user_context=user_context,
+    )
+
+    if auth["decision"] != "PERMIT":
+        return {
+            "status": "DENIED",
+            "tool": tool_name,
+            "reason": auth["reason"],
+        }
+
+    return check_refund_eligibility(
+        booking_reference
+    )
+
+
+# ==========================================================
+# Banking Mock Customer Data
 # ==========================================================
 
 CUSTOMERS = {
@@ -52,7 +154,7 @@ CUSTOMERS = {
             "Industrial Manufacturing",
 
         "annualRevenue":
-            "USD 150 Million"
+            "USD 150 Million",
     },
 
     "XYZ Corp": {
@@ -75,31 +177,41 @@ CUSTOMERS = {
             "Financial Services",
 
         "annualRevenue":
-            "USD 400 Million"
-    }
+            "USD 400 Million",
+    },
 }
 
 
+# ==========================================================
+# Banking Tool
+# ==========================================================
+
 def get_customer_risk_profile(
     customer_name: str,
-    user_context: dict
+    user_context: dict,
 ) -> Dict[str, Any]:
 
-    TOOL_NAME = "get_customer_risk_profile"
+    tool_name = "get_customer_risk_profile_tool"
+
     logger.info(
         "MCP Tool get_customer_risk_profile called."
     )
-    
+
     try:
 
-        # ==================================================
-        # TOOL GUARDRAIL CHECK
-        # ==================================================
         from app.pbac import authorize_tool_access
+
         tool_decision = authorize_tool_access(
-            user_role=user_context.get("userRole", "unknown"),
-            agent_id=user_context.get("agentId", "unknown"),
-            tool_name=TOOL_NAME
+            user_role=user_context.get(
+                "userRole",
+                "unknown",
+            ),
+            agent_id=user_context.get(
+                "agentId",
+                "unknown",
+            ),
+            tool_name=tool_name,
+            user_context=user_context,
         )
 
         if tool_decision["decision"] != "PERMIT":
@@ -110,7 +222,7 @@ def get_customer_risk_profile(
 
                 "toolGuardrail": "FAIL",
 
-                "tool": TOOL_NAME,
+                "tool": tool_name,
 
                 "timestamp":
                     datetime.utcnow().isoformat(),
@@ -120,17 +232,25 @@ def get_customer_risk_profile(
 
                 "audit": {
 
-                    "userId": user_context.get("userId", "unknown"),
+                    "userId":
+                        user_context.get(
+                            "userId",
+                            "unknown",
+                        ),
 
-                    "userRole": user_context.get("userRole", "unknown"),
+                    "userRole":
+                        user_context.get(
+                            "userRole",
+                            "unknown",
+                        ),
 
-                    "agentId": user_context.get("agentId", "unknown")
-                }
+                    "agentId":
+                        user_context.get(
+                            "agentId",
+                            "unknown",
+                        ),
+                },
             }
-
-        # ==================================================
-        # CUSTOMER LOOKUP
-        # ==================================================
 
         customer = CUSTOMERS.get(
             customer_name
@@ -144,19 +264,15 @@ def get_customer_risk_profile(
 
                 "toolGuardrail": "PASS",
 
-                "tool": TOOL_NAME,
+                "tool": tool_name,
 
                 "timestamp":
                     datetime.utcnow().isoformat(),
 
                 "reason":
                     f"Customer not found: "
-                    f"{customer_name}"
+                    f"{customer_name}",
             }
-
-        # ==================================================
-        # SUCCESS
-        # ==================================================
 
         return {
 
@@ -164,52 +280,33 @@ def get_customer_risk_profile(
 
             "toolGuardrail": "PASS",
 
-            "tool": TOOL_NAME,
+            "tool": tool_name,
 
             "timestamp":
                 datetime.utcnow().isoformat(),
 
-            "data": {
-
-                "customerId":
-                    customer["customerId"],
-
-                "customerName":
-                    customer["customerName"],
-
-                "country":
-                    customer["country"],
-
-                "caseId":
-                    customer["caseId"],
-
-                "riskRating":
-                    customer["riskRating"],
-
-                "riskScore":
-                    customer["riskScore"],
-
-                "kycStatus":
-                    customer["kycStatus"],
-
-                "onboardingStatus":
-                    customer["onboardingStatus"],
-
-                "businessType":
-                    customer["businessType"],
-
-                "annualRevenue":
-                    customer["annualRevenue"]
-            },
+            "data": customer,
 
             "audit": {
 
-                "userId": user_context.get("userId", "unknown"),
+                "userId":
+                    user_context.get(
+                        "userId",
+                        "unknown",
+                    ),
 
-                "userRole": user_context.get("userRole", "unknown"),
+                "userRole":
+                    user_context.get(
+                        "userRole",
+                        "unknown",
+                    ),
 
-                "agentId": user_context.get("agentId", "unknown")
-            }
+                "agentId":
+                    user_context.get(
+                        "agentId",
+                        "unknown",
+                    ),
+            },
         }
 
     except Exception as ex:
@@ -220,10 +317,10 @@ def get_customer_risk_profile(
 
             "toolGuardrail": "FAIL",
 
-            "tool": TOOL_NAME,
+            "tool": tool_name,
 
             "timestamp":
                 datetime.utcnow().isoformat(),
 
-            "reason": str(ex)
+            "reason": str(ex),
         }

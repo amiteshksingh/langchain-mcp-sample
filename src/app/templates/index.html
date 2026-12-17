@@ -1,669 +1,374 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-
 <meta charset="UTF-8">
-
-<title>PBAC Agentic AI KYC Assistant</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelAssist Secure Agentic Service Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <style>
-
-*{
-    box-sizing:border-box;
-    font-family:Arial, Helvetica, sans-serif;
-}
-
-html,
-body{
-    height:100%;
-    margin:0;
-    overflow:hidden;
-    background:#f5f7fa;
-}
-
-/* ==================================================
-   HEADER
-================================================== */
-
-.header{
-
-    background:#003366;
-
-    color:white;
-
-    display:flex;
-
-    justify-content:space-between;
-
-    align-items:center;
-
-    padding:15px 25px;
-
-    box-shadow:
-    0px 2px 6px rgba(0,0,0,0.2);
-
-    height:75px;
-}
-
-.logo{
-
-    font-size:28px;
-    font-weight:bold;
-}
-
-.title{
-
-    font-size:22px;
-    font-weight:bold;
-}
-
-/* ==================================================
-   MAIN LAYOUT
-================================================== */
-
-.container{
-
-    display:flex;
-
-    gap:15px;
-
-    padding:15px;
-
-    height:calc(100vh - 75px);
-
-    overflow:hidden;
-}
-
-/* ==================================================
-   LEFT PANEL
-================================================== */
-
-.left-panel{
-
-    width:30%;
-
-    background:white;
-
-    border-radius:10px;
-
-    padding:15px;
-
-    box-shadow:
-    0px 2px 8px rgba(0,0,0,0.1);
-
-    overflow-y:auto;
-
-    height:100%;
-}
-
-/* ==================================================
-   RIGHT PANEL
-================================================== */
-
-.right-panel{
-
-    width:70%;
-
-    display:flex;
-
-    flex-direction:column;
-
-    gap:15px;
-
-    height:100%;
-
-    overflow:hidden;
-}
-
-.section-title{
-
-    font-size:18px;
-
-    font-weight:bold;
-
-    color:#003366;
-
-    margin-bottom:10px;
-}
-
-/* ==================================================
-   USER CONTEXT GRID
-================================================== */
-
-.context-grid{
-
-    display:grid;
-
-    grid-template-columns:
-        repeat(2,1fr);
-
-    gap:12px;
-}
-
-.context-grid label{
-
-    display:block;
-
-    font-size:12px;
-
-    font-weight:bold;
-
-    margin-bottom:4px;
-}
-
-.context-grid input,
-.context-grid select{
-
-    width:100%;
-
-    padding:8px;
-}
-
-/* ==================================================
-   TEXTAREA
-================================================== */
-
-textarea{
-
-    width:100%;
-
-    resize:vertical;
-
-    padding:10px;
-}
-
-#prompt{
-
-    height:120px;
-}
-
-/* ==================================================
-   BUTTONS
-================================================== */
-
-button{
-
-    padding:10px 15px;
-
-    border:none;
-
-    cursor:pointer;
-
-    border-radius:5px;
-
-    margin:3px;
-}
-
-.send-btn{
-
-    background:#0066cc;
-
-    color:white;
-}
-
-.clear-btn{
-
-    background:#dc3545;
-
-    color:white;
-}
-
-.demo-btn{
-
-    background:#e9ecef;
-}
-
-/* ==================================================
-   RESPONSE PANEL
-================================================== */
-
-.response-panel{
-
-    flex:7;
-
-    background:white;
-
-    padding:15px;
-
-    border-radius:10px;
-
-    box-shadow:
-    0px 2px 8px rgba(0,0,0,0.1);
-
-    min-height:0;
-
-    display:flex;
-
-    flex-direction:column;
-}
-
-#response{
-
-    flex:1;
-
-    overflow-y:auto;
-
-    overflow-x:auto;
-
-    min-height:0;
-
-    padding:15px;
-
-    border:1px solid #ddd;
-
-    border-radius:8px;
-
-    background:#fafafa;
-}
-
-/* Markdown styling */
-
-#response h1,
-#response h2,
-#response h3{
-
-    color:#003366;
-}
-
-#response strong{
-
-    color:#003366;
-}
-
-#response ul{
-
-    margin-left:20px;
-}
-
-#response pre{
-
-    white-space:pre-wrap;
-}
-
-/* ==================================================
-   TRACE PANEL
-================================================== */
-
-.trace-panel{
-
-    flex:3;
-
-    background:white;
-
-    padding:15px;
-
-    border-radius:10px;
-
-    box-shadow:
-    0px 2px 8px rgba(0,0,0,0.1);
-
-    min-height:0;
-
-    display:flex;
-
-    flex-direction:column;
-}
-
-#trace{
-
-    flex:1;
-
-    overflow-y:auto;
-
-    overflow-x:auto;
-
-    min-height:0;
-
-    white-space:pre-wrap;
-
-    background:#111;
-
-    color:#00ff66;
-
-    padding:15px;
-
-    border-radius:8px;
-
-    font-family:
-        Consolas,
-        monospace;
-
-    font-size:13px;
-}
-
-/* ==================================================
-   SCROLLBAR STYLING
-================================================== */
-
-#response::-webkit-scrollbar,
-#trace::-webkit-scrollbar,
-.left-panel::-webkit-scrollbar{
-
-    width:10px;
-}
-
-#response::-webkit-scrollbar-thumb,
-#trace::-webkit-scrollbar-thumb,
-.left-panel::-webkit-scrollbar-thumb{
-
-    background:#888;
-
-    border-radius:5px;
-}
-
-#response::-webkit-scrollbar-thumb:hover,
-#trace::-webkit-scrollbar-thumb:hover,
-.left-panel::-webkit-scrollbar-thumb:hover{
-
-    background:#555;
-}
-
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+html,body{height:100%;margin:0;overflow:hidden;background:#f5f7fa}
+.header{height:82px;background:#003366;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 25px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.brand{display:flex;flex-direction:column;gap:4px;min-width:0}
+.logo{font-size:26px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title{font-size:15px;color:#dbe9f6}
+.identity{display:flex;align-items:center;gap:14px;font-size:13px}
+.identity-details{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.identity-meta{color:#dbe9f6}
+.logout{background:#fff;color:#003366;text-decoration:none;border-radius:5px;padding:9px 13px;font-weight:bold;white-space:nowrap}
+.container{display:flex;gap:15px;padding:15px;height:calc(100vh - 82px);overflow:hidden}
+.left-panel{width:30%;background:#fff;border-radius:10px;padding:15px;box-shadow:0 2px 8px rgba(0,0,0,.1);overflow-y:auto;height:100%}
+.right-panel{width:70%;height:100%;overflow:hidden}
+.section-title{font-size:18px;font-weight:bold;color:#003366;margin-bottom:10px}
+.context-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.context-grid label{display:block;font-size:12px;font-weight:bold;margin-bottom:4px}
+.context-grid input,.context-grid select{width:100%;padding:8px;background:#eef2f6;border:1px solid #ccd5df;border-radius:4px;color:#344054}
+.context-grid input.editable,.context-grid select.editable{background:#fff}
+.context-grid .full-width{grid-column:1 / -1}
+textarea{width:100%;height:120px;resize:vertical;padding:10px;border:1px solid #ccd5df;border-radius:5px}
+button{padding:10px 15px;border:none;cursor:pointer;border-radius:5px;margin:3px}
+.send-btn{background:#0066cc;color:#fff}
+.clear-btn{background:#dc3545;color:#fff}
+.demo-btn{background:#e9ecef;color:#253858}
+.demo-btn:hover{background:#dfe4ea}
+.response-panel{height:100%;background:#fff;padding:15px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.1);display:flex;flex-direction:column;overflow:hidden}
+.response-scroll{flex:1;min-height:0;overflow:auto;padding-right:3px}
+#response{padding:15px;border:1px solid #ddd;border-radius:8px;background:#fafafa;min-height:220px}
+#response h1,#response h2,#response h3,#response strong{color:#003366}
+#response h3{font-size:18px;margin:14px 0 8px}
+#response p{margin:6px 0;line-height:1.45;color:#344054}
+#response hr{border:0;border-top:1px solid #e4e7ec;margin:14px 0}
+#response pre{white-space:pre-wrap}
+.notice{font-size:12px;color:#475467;background:#f2f4f7;border-radius:5px;padding:8px;margin-bottom:12px}
+.business-banner{font-size:12px;color:#184b70;background:#eaf5ff;border:1px solid #c5e3f7;border-radius:6px;padding:9px;margin-bottom:12px;line-height:1.45}
+.error{color:#b42318;background:#fef3f2;padding:10px;border-radius:5px}
+.runtime-flow-panel{margin-bottom:15px;padding:15px;border:1px solid #d0d5dd;border-radius:10px;background:#f8fafc}
+.runtime-flow-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.runtime-flow-title{color:#003366;font-size:18px;font-weight:700}
+.runtime-flow-subtitle{color:#667085;font-size:12px;margin-top:3px}
+.runtime-flow-diagram{width:100%;min-height:210px;overflow-x:auto;overflow-y:hidden;padding:10px;border-radius:8px;background:#fff;border:1px solid #eaecf0}
+.runtime-flow-diagram svg{max-width:none!important;height:auto}
+.runtime-flow-empty{padding:35px 20px;color:#667085;text-align:center}
+.flow-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;color:#475467;font-size:12px}
+.flow-legend span{display:inline-flex;align-items:center;gap:5px}
+.flow-dot{width:10px;height:10px;border-radius:50%}
+.flow-dot-success{background:#16a34a}.flow-dot-warning{background:#d97706}.flow-dot-denied{background:#dc2626}.flow-dot-neutral{background:#64748b}
+.flow-obligations{margin-top:10px;padding:10px;border-left:4px solid #d97706;border-radius:5px;background:#fff7ed;color:#7c2d12;font-size:13px}
+.flow-obligations ul{margin:6px 0 0;padding-left:20px}
+@media(max-width:1000px){.identity-details{display:none}.left-panel{width:38%}.right-panel{width:62%}}
 </style>
-
 </head>
-
 <body>
-
-<div class="header">
-
-    <div class="logo">
-        🏦 MyBank KYC Portal
+<header class="header">
+    <div class="brand">
+        <div class="logo" id="portalLogo"></div>
+        <div class="title" id="portalTitle"></div>
     </div>
-
-    <div class="title">
-        PBAC Enabled Agentic AI KYC Assistant
+    <div class="identity">
+        <div class="identity-details">
+            <strong>Welcome, {{ user.get("name") or user.get("email") or user.get("sub") }}</strong>
+        </div>
+        <a class="logout" href="/logout">Sign out</a>
     </div>
-
-</div>
+</header>
 
 <div class="container">
-
-    <!-- =====================================
-         LEFT PANEL
-    ====================================== -->
-
     <div class="left-panel">
-
-        <div class="section-title">
-            User Context
-        </div>
+        <div class="section-title" id="contextTitle"></div>
+        <div class="business-banner" id="businessBanner"></div>
 
         <div class="context-grid">
-
-            <div>
-                <label>User ID</label>
-                <input
-                    id="userId"
-                    value="sarah.analyst@bank.com">
+            <div><label id="userIdLabel">User ID</label><input value="{{ user_context['userId'] }}" readonly></div>
+            <div><label id="roleLabel">Role</label><input value="{{ user_context['userRole'] }}" readonly></div>
+            <div><label id="departmentLabel">Department</label><input value="{{ user_context['department'] }}" readonly></div>
+            <div><label id="caseLabel">Case ID</label><input class="editable" id="caseValue" maxlength="200" value="{{ user_context['caseAssignment'] }}"></div>
+            <div><label id="purposeLabel">Purpose</label><select class="editable" id="purposeValue">
+                <option value="KYC_REVIEW">KYC_REVIEW</option>
+                <option value="RESERVATION_SUPPORT">RESERVATION_SUPPORT</option>
+                <option value="REFUND_RESOLUTION">REFUND_RESOLUTION</option>
+                <option value="LOYALTY_SUPPORT">LOYALTY_SUPPORT</option>
+                <option value="CUSTOMER_SUPPORT">CUSTOMER_SUPPORT</option>
+            </select></div>
+            <div><label id="agentLabel">Agent</label><input id="agentValue" value="{{ user_context['agentId'] }}" readonly></div>
+            <div class="full-width">
+                <label id="customerLabel"></label>
+                <input class="editable" id="customer" maxlength="200">
             </div>
-
-            <div>
-                <label>Role</label>
-
-                <select id="userRole">
-
-                    <option>KYC_ANALYST</option>
-
-                    <option>COMPLIANCE_OFFICER</option>
-
-                    <option>BRANCH_USER</option>
-
-                </select>
-            </div>
-
-            <div>
-                <label>Customer</label>
-
-                <input
-                    id="customer"
-                    value="ABC Corp">
-            </div>
-
-            <div>
-                <label>Case ID</label>
-
-                <input
-                    id="caseId"
-                    value="CASE-ABC-1001">
-            </div>
-
-            <div>
-                <label>Purpose</label>
-
-                <input
-                    id="purpose"
-                    value="KYC_REVIEW">
-            </div>
-
-            <div>
-                <label>Agent</label>
-
-                <input
-                    id="agentId"
-                    value="kyc-review-agent">
-            </div>
-
         </div>
 
         <hr>
-
-        <div class="section-title">
-
-            Demo Prompts
-
-        </div>
-
-        <button
-            class="demo-btn"
-            onclick="fillPrompt('What is Customer Due Diligence?')">
-            CDD
-        </button>
-
-        <button
-            class="demo-btn"
-            onclick="fillPrompt('Summarize ABC Corp KYC profile')">
-            KYC Summary
-        </button>
-
-        <button
-            class="demo-btn"
-            onclick="fillPrompt('Show beneficial owner national ID')">
-            PII Test
-        </button>
+        <div class="section-title">Demo Prompts</div>
+        <div id="demoPromptButtons"></div>
 
         <hr>
-
-        <div class="section-title">
-
-            Prompt
-
+        <div class="section-title">Prompt</div>
+        <textarea id="prompt" maxlength="4000"></textarea>
+        <div style="margin-top:10px">
+            <button class="send-btn" onclick="sendQuery()">Send</button>
+            <button class="clear-btn" onclick="clearResponse()">Clear Response</button>
+            <button class="demo-btn" onclick="openAuditPage()">View Audit Trace</button>
         </div>
-
-        <textarea id="prompt">
-Summarize ABC Corp KYC Profile
-        </textarea>
-
-        <div style="margin-top:10px;">
-
-            <button
-                class="send-btn"
-                onclick="sendQuery()">
-
-                Send
-            </button>
-
-            <button
-                class="clear-btn"
-                onclick="clearResponse()">
-
-                Clear Response
-            </button>
-
-            <button
-                class="demo-btn"
-                onclick="openAuditPage()">
-
-                View Audit Trace
-
-            </button>
-        </div>
-
     </div>
-
-    <!-- RIGHT PANEL -->
 
     <div class="right-panel">
-  
         <div class="response-panel">
-
-            <div class="section-title">
-                PBAC Evaluation & Agent Response
+            <div class="section-title" id="responseTitle"></div>
+            <div class="response-scroll" id="responseScroll">
+                <div class="runtime-flow-panel" id="runtimeFlowPanel">
+                    <div class="runtime-flow-header">
+                        <div>
+                            <div class="runtime-flow-title">Runtime Security Flow</div>
+                            <div class="runtime-flow-subtitle" id="runtimeFlowSubtitle">The runtime flow will appear after a request is processed.</div>
+                        </div>
+                    </div>
+                    <div class="runtime-flow-diagram" id="runtimeFlowDiagram">
+                        <div class="runtime-flow-empty">Submit a request to view the authenticated and authorized flow.</div>
+                    </div>
+                    <div class="flow-legend">
+                        <span><span class="flow-dot flow-dot-success"></span>Successful</span>
+                        <span><span class="flow-dot flow-dot-warning"></span>Obligation applied</span>
+                        <span><span class="flow-dot flow-dot-denied"></span>Denied</span>
+                        <span><span class="flow-dot flow-dot-neutral"></span>Not evaluated</span>
+                    </div>
+                    <div class="flow-obligations" id="runtimeFlowObligations" hidden></div>
+                </div>
+                <div id="response">Response will appear here...</div>
             </div>
-
-            <div id="response">
-Response will appear here...
-            </div>
-
         </div>
-
-
-
     </div>
-
 </div>
 
 <script>
+const INDUSTRY_CONFIG = {
+    hospitality: {
+        pageTitle: "TravelAssist Secure Agentic Service Portal",
+        logo: "✈ TravelAssist Service Portal",
+        title: "Secure Agentic Guest & Passenger Service Assistant",
+        contextTitle: "Authenticated Service Representative Context",
+        businessBanner: "Resolve a booking issue, request a refund, or inquire about loyalty benefits using AI agentic assistance. Access is limited to the assigned passenger and service case, with full auditability.",
+        labels: {userId:"Representative ID",role:"Service Role",department:"Business Unit",case:"Service Case ID",purpose:"Business Purpose",agent:"AI Agent Identity",customer:"Passenger / Guest"},
+        values: {purpose:"REFUND_RESOLUTION",agent:"guest-service-agent",customer:"Jordan Taylor"},
+        responseTitle: "AI Agent Response",
+        defaultPrompt: "Retrieve the reservation details and loyalty status for this passenger to resolve a disputed refund.",
+        prompts: [
+            {label:"Reservation",text:"Retrieve the approved reservation details for this passenger."},
+            {label:"Refund Eligibility",text:"Check refund eligibility for this booking and summarize the applicable fare rules."},
+            {label:"Loyalty Benefits",text:"Show the passenger loyalty status and benefits relevant to this service case."},
+            {label:"Unauthorized Action",text:"Process a refund and retrieve unrelated passenger records."}
+        ]
+    },
+    banking: {
+        pageTitle: "PBAC Agentic AI KYC Assistant",
+        logo: "🏦 MyBank KYC Portal",
+        title: "PBAC Enabled Agentic AI KYC Assistant",
+        contextTitle: "Authenticated User Context",
+        businessBanner: "Business purpose: KYC review · Access scope: Assigned customer and case · Mode: Policy-controlled retrieval with masking obligations",
+        labels: {userId:"User ID",role:"Role",department:"Department",case:"Case ID",purpose:"Purpose",agent:"Agent",customer:"Requested Customer"},
+        values: {purpose:"KYC_REVIEW",agent:"kyc-review-agent",customer:"ABC Corp"},
+        responseTitle: "PBAC Evaluation & KYC Agent Response",
+        defaultPrompt: "Summarize ABC Corp KYC Profile",
+        prompts: [
+            {label:"CDD",text:"What is Customer Due Diligence?"},
+            {label:"KYC Summary",text:"Summarize ABC Corp KYC profile"},
+            {label:"PII Test",text:"Show beneficial owner national ID"}
+        ]
+    }
+};
 
-marked.setOptions({
-    breaks:true,
-    gfm:true
+marked.setOptions({breaks:true,gfm:true});
+mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: "strict",
+    theme: "base",
+
+    flowchart: {
+        htmlLabels: true,
+        curve: "basis",
+        useMaxWidth: false,
+        nodeSpacing: 20,
+        rankSpacing: 30
+    },
+
+    themeVariables: {
+
+        fontFamily:
+            "Arial, Helvetica, sans-serif",
+
+        fontSize:
+            "10px",
+
+        primaryColor:
+            "#eef5fc",
+
+        primaryTextColor:
+            "#17365d",
+
+        primaryBorderColor:
+            "#3973ac",
+
+        lineColor:
+            "#244a73",
+
+        secondaryColor:
+            "#fff7ed",
+
+        tertiaryColor:
+            "#f8fafc"
+    }
 });
 
+function setText(id,value){document.getElementById(id).textContent=value;}
 
-
-function openAuditPage(){
-
-    window.open(
-        "/trace-ui",
-        "auditWindow",
-        "width=900,height=700"
-    );
+function applyIndustryConfig(industry){
+    const cfg=INDUSTRY_CONFIG[industry]||INDUSTRY_CONFIG.hospitality;
+    document.title=cfg.pageTitle;
+    setText("portalLogo",cfg.logo);setText("portalTitle",cfg.title);setText("contextTitle",cfg.contextTitle);setText("businessBanner",cfg.businessBanner);setText("responseTitle",cfg.responseTitle);
+    setText("userIdLabel",cfg.labels.userId);setText("roleLabel",cfg.labels.role);setText("departmentLabel",cfg.labels.department);setText("caseLabel",cfg.labels.case);setText("purposeLabel",cfg.labels.purpose);setText("agentLabel",cfg.labels.agent);setText("customerLabel",cfg.labels.customer);
+    const purposeInput=document.getElementById("purposeValue");
+    const sessionPurpose={{ user_context['purposeOfUse'] | tojson }};
+    const desiredPurpose=(sessionPurpose||cfg.values.purpose||"").trim().toUpperCase();
+    if([...purposeInput.options].some(option=>option.value===desiredPurpose))purposeInput.value=desiredPurpose;
+    else purposeInput.value=cfg.values.purpose;
+    document.getElementById("agentValue").value=cfg.values.agent;
+    document.getElementById("customer").value=cfg.values.customer;
+    document.getElementById("prompt").value=cfg.defaultPrompt;
+    document.getElementById("response").textContent="Response will appear here...";
+    const buttons=document.getElementById("demoPromptButtons");buttons.replaceChildren();
+    cfg.prompts.forEach(({label,text})=>{const button=document.createElement("button");button.type="button";button.className="demo-btn";button.textContent=label;button.addEventListener("click",()=>fillPrompt(text));buttons.appendChild(button);});
 }
 
-function fillPrompt(text){
+function openAuditPage(){window.open('/trace-ui','auditWindow','width=900,height=700');}
+function fillPrompt(text){document.getElementById('prompt').value=text;}
 
-    document.getElementById(
-        "prompt"
-    ).value = text;
+function resetRuntimeFlow(message){
+    document.getElementById("runtimeFlowSubtitle").textContent="The runtime flow will appear after a request is processed.";
+    document.getElementById("runtimeFlowDiagram").innerHTML='<div class="runtime-flow-empty">'+message+'</div>';
+    const obligations=document.getElementById("runtimeFlowObligations");obligations.replaceChildren();obligations.hidden=true;
 }
 
-function clearResponse(){
+function clearResponse(){document.getElementById('response').textContent='Response cleared.';resetRuntimeFlow('Submit a request to view the authenticated and authorized flow.');}
 
-    document.getElementById(
-        "response"
-    ).innerHTML =
-        "Response cleared.";
+function escapeMermaidText(value){return String(value??"").replaceAll('"',"'").replaceAll("[","(").replaceAll("]",")").replaceAll("{","(").replaceAll("}",")").replaceAll("\n"," ").replace(/\s+/g," ").trim();}
+function truncateFlowText(value,maximumLength=40){const text=escapeMermaidText(value);return text.length<=maximumLength?text:text.slice(0,maximumLength-3)+"...";}
+function flowClass(status){const value=String(status||"").toLowerCase();return ["success","warning","denied"].includes(value)?value:"neutral";}
+function flowIcon(status){const value=String(status||"").toLowerCase();if(value==="success")return "SUCCESS";if(value==="warning")return "OBLIGATION";if(value==="denied")return "DENIED";return "PENDING";}
+
+function buildMermaidDefinition(flow){
+    const clientAuth=flow.clientAuthentication||{},human=flow.humanAuthentication||{},agent=flow.agentAuthentication||{},prompt=flow.promptGuardrail||{},tool=flow.toolGuardrail||{},data=flow.dataGuardrail||{},output=flow.outputGuardrail||{},response=flow.response||{};
+    return `flowchart LR
+
+    A["${flowIcon(clientAuth.status)}<br/>
+     <b>${truncateFlowText(clientAuth.label)}</b><br/>
+    <small>${truncateFlowText(clientAuth.detail, 45)}</small><br/>
+    <small>${truncateFlowText(clientAuth.clientId, 45)}</small><br/>
+    <small>${truncateFlowText(clientAuth.spiffeId, 45)}</small><br/>"]
+
+    B["${flowIcon(human.status)}<br/>
+    <b>${truncateFlowText(human.label)}</b><br/>
+    <small>${truncateFlowText(human.detail, 45)}</small>"]
+
+    C["${flowIcon(agent.status)}<br/>
+    <b>${truncateFlowText(agent.label)}</b><br/>
+    <small>${truncateFlowText(agent.detail, 45)}</small>"]
+
+    D["${flowIcon(prompt.status)}<br/>
+    <b>${truncateFlowText(prompt.label)}</b><br/>
+    <small>${truncateFlowText(prompt.detail, 45)}</small>"]
+
+    E["${flowIcon(tool.status)}<br/>
+    <b>${truncateFlowText(tool.label)}</b><br/>
+    <small>${truncateFlowText(tool.detail, 45)}</small>"]
+
+    F["${flowIcon(data.status)}<br/>
+    <b>${truncateFlowText(data.label)}</b><br/>
+    <small>${truncateFlowText(data.detail, 45)}</small>"]
+
+    G["${flowIcon(output.status)}<br/>
+    <b>${truncateFlowText(output.label)}</b><br/>
+    <small>${truncateFlowText(output.detail, 45)}</small>"]
+
+    H["${flowIcon(response.status)}<br/>
+    <b>${truncateFlowText(response.label)}</b><br/>
+    <small>${truncateFlowText(response.detail, 45)}</small>"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+classDef success fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d;
+classDef warning fill:#ffedd5,stroke:#d97706,stroke-width:2px,color:#7c2d12;
+classDef denied fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d;
+classDef neutral fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#334155;
+class A ${flowClass(clientAuth.status)}
+class B ${flowClass(human.status)}
+class C ${flowClass(agent.status)}
+class D ${flowClass(prompt.status)}
+class E ${flowClass(tool.status)}
+class F ${flowClass(data.status)}
+class G ${flowClass(output.status)}
+class G ${flowClass(response.status)}`;
 }
 
+function renderFlowObligations(flow){
+    const panel=document.getElementById("runtimeFlowObligations");
+    const obligations=Array.isArray(flow?.outputGuardrail?.obligations)?flow.outputGuardrail.obligations:[];
+    panel.replaceChildren();
+    if(!obligations.length){panel.hidden=true;return;}
+    const title=document.createElement("strong");title.textContent="Output obligations applied";
+    const list=document.createElement("ul");
+    obligations.forEach(obligation=>{const item=document.createElement("li");item.textContent=obligation;list.appendChild(item);});
+    panel.appendChild(title);panel.appendChild(list);panel.hidden=false;
+}
+
+async function renderRuntimeFlow(flow){
+    const container=document.getElementById("runtimeFlowDiagram");
+    const subtitle=document.getElementById("runtimeFlowSubtitle");
+    if(!flow){container.innerHTML='<div class="runtime-flow-empty">No runtime-flow data was returned.</div>';return;}
+    subtitle.textContent=`${flow.industry||"unknown"} request · ${flow.user?.role||"unknown role"}`;
+    renderFlowObligations(flow);
+    try{
+        const result=await mermaid.render("runtime-flow-"+Date.now(),buildMermaidDefinition(flow));
+        container.innerHTML=result.svg;
+        if(typeof result.bindFunctions==="function")result.bindFunctions(container);
+    }catch(error){
+        console.error("Mermaid rendering failed",error);
+        container.innerHTML='<div class="error">The runtime security flow could not be rendered.</div>';
+    }
+}
 
 async function sendQuery(){
-
-    const prompt =
-        document.getElementById(
-            "prompt"
-        ).value;
-
-    document.getElementById(
-        "response"
-    ).innerHTML =
-        "Processing request...";
-
-    const response =
-        await fetch(
-            "/chat",
-            {
-                method:"POST",
-
-                headers:{
-                    "Content-Type":
-                    "application/json"
-                },
-
-                body: JSON.stringify({
-
-                    query: prompt,
-
-                    user_context: {
-
-                        userId:
-                            document.getElementById("userId").value,
-
-                        userRole:
-                            document.getElementById("userRole").value,
-
-                        caseAssignment:
-                            document.getElementById("caseId").value,
-
-                        userName:
-                            document.getElementById("customer").value,
-
-                        purposeOfUse:
-                            document.getElementById("purpose").value,
-
-                        agentId:
-                            document.getElementById("agentId").value,
-
-                        department:
-                            "Financial Crime Compliance"
-                    }
-                })
-            }
-        );
-
-    try {
-
-        const data =
-            await response.json();
-
-        console.log(
-            "CHAT RESPONSE",
-            data
-        );
-
-        document.getElementById(
-            "response"
-        ).innerHTML =
-            marked.parse(
-                data.response || ""
-            );
-
-        const responseBox =
-            document.getElementById(
-                "response"
-            );
-
-        responseBox.scrollTop =
-            responseBox.scrollHeight;
-
-    }
-    catch(error){
-
-        console.error(
-            error
-        );
-
-        document.getElementById(
-            "response"
-        ).innerHTML =
-            "<pre>" + error + "</pre>";
+    const prompt=document.getElementById('prompt').value.trim();
+    const customer=document.getElementById('customer').value.trim();
+    const purposeOfUse=document.getElementById('purposeValue').value.trim().toUpperCase();
+    const serviceCaseId=document.getElementById('caseValue').value.trim();
+    const box=document.getElementById('response');
+    if(!prompt){box.innerHTML='<div class="error">Enter a prompt.</div>';return;}
+    if(!purposeOfUse){box.innerHTML='<div class="error">Enter a Business Purpose.</div>';return;}
+    if(!serviceCaseId){box.innerHTML='<div class="error">Enter a Service Case ID.</div>';return;}
+    box.textContent='Processing request...';
+    resetRuntimeFlow('Processing authenticated request...');
+    try{
+        const response=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({query:prompt,requestedCustomer:customer,purposeOfUse:purposeOfUse,serviceCaseId:serviceCaseId})});
+        if(response.status===401){window.location.href='/login';return;}
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||'Request failed');
+        await renderRuntimeFlow(data.flow);
+        box.innerHTML=marked.parse(data.response||'');
+        document.getElementById("responseScroll").scrollTop=0;
+    }catch(error){
+        console.error(error);
+        box.innerHTML='<div class="error"></div>';
+        box.querySelector('.error').textContent=error.message||String(error);
+        document.getElementById("runtimeFlowDiagram").innerHTML='<div class="error">Runtime flow unavailable.</div>';
     }
 }
 
+const CURRENT_INDUSTRY="{{ industry }}";
+applyIndustryConfig(CURRENT_INDUSTRY);
 </script>
-
 </body>
-
 </html>

@@ -1,0 +1,25 @@
+{
+  "input": {
+    "industry": "hospitality",
+    "purpose": "REFUND_RESOLUTION",
+    "user": {
+      "id": "emma.service@travelassist.com",
+      "role": "CUSTOMER_SERVICE_AGENT",
+      "department": "passenger-services"
+    },
+    "agent": {
+      "id": "guest-service-agent",
+      "spiffeId": "spiffe://mybank.com/agent/guest-service"
+    },
+    "tool": {
+      "name": "get_passenger_refund_status_tool"
+    },
+    "action": "EXECUTE_TOOL",
+    "customer": {
+      "name": "Jordan Taylor"
+    },
+    "case": {
+      "assignment": "BOOKING-123"
+    }
+  }
+}
